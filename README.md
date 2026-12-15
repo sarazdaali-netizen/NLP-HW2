@@ -1,93 +1,78 @@
-# NLP HW2 – Answer Position Bias in Multiple-Choice Question Answering
+# NLP HW3 – Option-Order Sensitivity in Multiple-Choice Question Answering
 
-## Project Description
+## Project Overview
 
-This project investigates whether the accuracy of Qwen2.5-3B-Instruct on multiple-choice questions depends on the position of the correct answer.
+This replication study investigates option-order sensitivity in Qwen2.5-3B-Instruct using controlled answer rotations on the ARC-Challenge benchmark.
 
-We evaluate the model on the ARC-Challenge dataset using four cyclic permutations of the answer options.
+## Experimental Setup
 
-## Model and Dataset
+- Model: Qwen/Qwen2.5-3B-Instruct
+- Dataset: ARC-Challenge (test split)
+- Dataset license: CC BY-SA 4.0
+- Number of questions: 200
+- Rotations per question: 4
+- Total predictions: 800
+- Random seed: 4057
+- GPU: NVIDIA Tesla T4
+- Fine-tuning: None
 
-- **Model:** Qwen/Qwen2.5-3B-Instruct
-- **Dataset:** allenai/ai2_arc (ARC-Challenge, test split)
-- **Questions evaluated:** 200
-- **Permutations per question:** 4
-- **Total evaluations:** 800
-- **Random seed:** 4057
-- **Fine-tuning:** None
+## Repository Contents
 
-## Requirements
-
-- Python 3
-- Google Colab
-- NVIDIA T4 GPU (16 GB)
-- Internet connection for downloading the model and dataset
-
-The notebook installs the required Python packages.
+- `NLP3_revised-2.ipynb`: Complete HW2 and HW3 experimental code.
+- `hw3_export(1).zip`: Predictions, statistical results, figures, additional analyses and environment information.
+- `requirements.txt`: Pinned package versions.
+- `README.md`: Project documentation and execution instructions.
 
 ## How to Run
 
-1. Download `NLP_HW2_GPU_Colab.ipynb` from this repository.
-2. Open [Google Colab](https://colab.research.google.com/).
+1. Download `NLP3_revised-2.ipynb`.
+2. Open Google Colab.
 3. Upload the notebook.
-4. Select **Runtime → Change runtime type → T4 GPU**.
-5. Click **Runtime → Run all**.
-6. Once execution finishes, download `hw2_results.zip`.
+4. Select Runtime → Change runtime type → T4 GPU.
+5. Select Runtime → Run all.
+6. Download the generated `hw3_export.zip`.
 
-## Experiment Method
+The notebook includes dependency installation, dataset preparation, model inference, statistical testing, additional HW3 analyses and result export.
 
-For each selected question:
+## HW3 Improvements
 
-1. Present the question with four answer choices.
-2. Evaluate the model using next-token answer-letter scores.
-3. Rotate the answer choices through positions A, B, C, and D.
-4. Record whether the model selects the correct answer for each permutation.
-5. Calculate accuracy by answer position and identify position-sensitive questions.
+Following reviewer feedback, HW3 introduces:
 
-## Results
+- Predicted-letter distribution analysis.
+- Fixed-position versus fixed-distractor analysis.
+- Logit-margin stratification.
+- Held-out label-offset calibration.
+- Improved reproducibility documentation.
 
-| Correct Answer Position | Accuracy |
-|---|---|
-| A | 75.5% |
-| B | 84.0% |
-| C | 78.0% |
-| D | 76.0% |
+## Experimental Results
 
-- **Position-averaged accuracy:** 78.38%
-- **Original-order accuracy:** 78.5%
-- **Position-sensitive questions:** 21.5%
-- **Position-effect permutation-test p-value:** Approximately 0.0029
+| Metric | Result |
+|---|---:|
+| Position A accuracy | 75.5% |
+| Position B accuracy | 84.0% |
+| Position C accuracy | 78.0% |
+| Position D accuracy | 76.0% |
+| Average accuracy | 78.38% |
+| Original-order accuracy | 78.5% |
+| Unstable questions | 21.5% |
+| Permutation-test p-value | 0.0029 |
 
-The results suggest that changing the position of the correct answer can affect model performance even when the question and answer contents remain unchanged.
-
-## Statistical Analysis
-
-- 2,000 paired bootstrap samples for uncertainty estimation
-- 10,000 within-question permutations for the position-effect test
-- Randomly sampled failure examples
-- Position-wise accuracy comparisons
+The lowest logit-margin quartile exhibits 52% instability, compared with 2% in the highest quartile. The held-out label-offset calibration improves accuracy by 0.5 percentage points but does not reduce instability.
 
 ## Reproducibility
 
-The random seed is fixed at `4057`.
+The exported results contain raw predictions, statistical summaries, additional analysis outputs, environment information and a complete pip freeze.
 
-The experiment uses deterministic next-token answer-letter scoring rather than free-form answer generation. Small differences between computing environments may still occur.
+## Limitations
 
-The experiment does not distinguish between answer-label bias and physical answer-position bias because answer labels always follow the order A–D.
-
-## Output Files
-
-The notebook generates:
-
-- `results.json`
-- `all_predictions.csv`
-- `paired_differences.json`
-- `random_failure_examples.json`
-- Accuracy and consistency figures
-- Environment and filtering information
+The experiment uses a single model, benchmark and prompt template. Answer-letter identity and physical answer position remain confounded. Consequently, the study demonstrates option-order sensitivity rather than independently measuring model knowledge.
 
 ## Academic Context
 
-Hanyang University  
-CSE4057 – Natural Language Processing  
-Homework 2 – November 2026
+Hanyang University
+
+CSE4057 – Natural Language Processing
+
+Homework 3 – December 2026
+
+Author: Sara Zda-Ali
